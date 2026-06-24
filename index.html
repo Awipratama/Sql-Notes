@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Belajar SQL — Catatan Query</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0D1117;
+      --surface:    #161B22;
+      --panel:      #1F2937;
+      --border:     #30363D;
+      --text:       #E6EDF3;
+      --muted:      #8B949E;
+      --blue:       #58A6FF;
+      --green:      #3FB950;
+      --orange:     #F78166;
+      --purple:     #D2A8FF;
+      --yellow:     #E3B341;
+      --teal:       #39D0C0;
+      --accent-glow: rgba(88, 166, 255, 0.15);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+    .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--green); }
+    nav { display: flex; gap: 1.5rem; }
+    nav a {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 5rem 2rem 4rem;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 20px; height: 2px;
+      background: var(--green);
+      display: inline-block;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--blue);
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin-bottom: 2.5rem;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .toc-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.2s;
+      background: var(--surface);
+    }
+    .toc-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--accent-glow);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 2rem 6rem;
+    }
+
+    /* ── SECTION ── */
+    .section {
+      margin-bottom: 5rem;
+    }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--orange);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    .section-desc {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      max-width: 620px;
+    }
+
+    /* ── QUERY CARD ── */
+    .query-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .query-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .query-card-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .dot-r { background:#FF5F57; }
+    .dot-y { background:#FFBD2E; }
+    .dot-g { background:#28CA41; }
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    .query-body {
+      padding: 1.25rem 1.25rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .query-body pre { white-space: pre; }
+
+    /* SQL Syntax Colors */
+    .kw  { color: var(--blue); font-weight: 600; }   /* SELECT, FROM, WHERE, etc */
+    .fn  { color: var(--purple); }                   /* Functions: MONTH(), COUNT() */
+    .op  { color: var(--orange); }                   /* Operators: *, -, AS, BETWEEN */
+    .str { color: var(--yellow); }                   /* Strings, numbers */
+    .cm  { color: var(--muted); font-style: italic; } /* comments */
+    .col { color: var(--teal); }                     /* column names */
+    .tbl { color: var(--green); }                    /* table names */
+
+    /* ── BREAKDOWN TOGGLE ── */
+    .breakdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.78rem;
+      color: var(--blue);
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .breakdown-toggle:hover { background: var(--accent-glow); }
+    .toggle-icon { transition: transform 0.25s; font-size: 0.7rem; }
+    .breakdown-toggle.open .toggle-icon { transform: rotate(90deg); }
+
+    .breakdown-body {
+      display: none;
+      padding: 1.25rem;
+      border-top: 1px solid var(--border);
+      background: rgba(88,166,255,0.04);
+    }
+    .breakdown-body.open { display: block; }
+
+    .breakdown-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .breakdown-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .breakdown-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      white-space: nowrap;
+      align-self: flex-start;
+      margin-top: 0.1rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .tag-kw  { background: rgba(88,166,255,0.15); color: var(--blue); }
+    .tag-fn  { background: rgba(210,168,255,0.15); color: var(--purple); }
+    .tag-op  { background: rgba(247,129,102,0.15); color: var(--orange); }
+    .tag-result { background: rgba(63,185,80,0.15); color: var(--green); }
+    .tag-note   { background: rgba(227,179,65,0.15); color: var(--yellow); }
+
+    .breakdown-text {
+      font-size: 0.85rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .breakdown-text code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      background: var(--panel);
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      color: var(--teal);
+    }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      border-left: 3px solid var(--yellow);
+      background: rgba(227, 179, 65, 0.07);
+      padding: 1rem 1.25rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1.25rem 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .info-box .info-label {
+      font-weight: 700;
+      color: var(--yellow);
+      margin-bottom: 0.35rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .info-box.green { border-color: var(--green); background: rgba(63,185,80,0.07); }
+    .info-box.green .info-label { color: var(--green); }
+    .info-box.blue { border-color: var(--blue); background: rgba(88,166,255,0.07); }
+    .info-box.blue .info-label { color: var(--blue); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4rem 0;
+    }
+
+    /* ── TABLE PREVIEW ── */
+    .table-preview {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+    thead tr { background: var(--panel); }
+    thead th {
+      padding: 0.6rem 1rem;
+      text-align: left;
+      color: var(--blue);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody td {
+      padding: 0.55rem 1rem;
+      color: var(--text);
+    }
+    .td-num { color: var(--yellow); }
+    .td-str { color: var(--green); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="logo">sql<span>.notes</span></div>
+    <nav>
+      <a href="#month">MONTH()</a>
+      <a href="#aritmatika">Aritmatika</a>
+      <a href="#groupby">GROUP BY</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Catatan Belajar SQL</div>
+    <h1>Query yang <em>masuk akal</em><br>kalau kamu tau cara bacanya.</h1>
+    <p class="hero-sub">
+      Tiga topik: filter berdasarkan bulan, aritmatika untuk harga sewa, dan agregasi dengan GROUP BY.
+      Setiap query dipecah baris per baris biar nggak ada yang bikin garuk kepala.
+    </p>
+    <div class="toc">
+      <a href="#month" class="toc-chip">→ MONTH() & MONTHNAME()</a>
+      <a href="#aritmatika" class="toc-chip">→ DATEDIFF() & Harga Sewa</a>
+      <a href="#groupby" class="toc-chip">→ GROUP BY, COUNT(), SUM()</a>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- ══════════════════════════════════
+         SECTION 1: MONTH()
+    ══════════════════════════════════ -->
+    <section class="section" id="month">
+      <div class="section-label">Bagian 01</div>
+      <h2>Filter Data Berdasarkan Bulan</h2>
+      <p class="section-desc">
+        Fungsi <code style="font-family:'JetBrains Mono',monospace;color:var(--purple)">MONTH()</code> mengekstrak angka bulan (1–12) dari sebuah kolom bertipe DATE.
+        Kombinasikan dengan <code style="font-family:'JetBrains Mono',monospace;color:var(--blue)">BETWEEN</code> untuk filter rentang bulan tertentu.
+      </p>
+
+      <!-- Query Card -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            filter-bulan.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q1')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q1"><span class="kw">SELECT</span> <span class="op">*</span>
+<span class="kw">FROM</span>   <span class="tbl">peminjaman</span>
+<span class="kw">WHERE</span>  <span class="fn">MONTH</span>(<span class="col">tanggal_pinjam</span>) <span class="kw">BETWEEN</span> <span class="str">3</span> <span class="kw">AND</span> <span class="str">6</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query ini baris per baris
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-kw">SELECT *</span>
+            <div class="breakdown-text">
+              Ambil <strong>semua kolom</strong> dari hasil query. Tanda <code>*</code> berarti "semua".
+              Di production, lebih baik sebutkan kolom spesifiknya supaya query lebih efisien.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-kw">FROM</span>
+            <div class="breakdown-text">
+              Data diambil dari tabel <code>peminjaman</code>.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">MONTH()</span>
+            <div class="breakdown-text">
+              Fungsi bawaan MySQL. Dia baca nilai dari kolom <code>tanggal_pinjam</code> (yang bertipe DATE),
+              lalu keluarkan <strong>angka bulannya saja</strong>.
+              Contoh: <code>2024-05-17</code> → <code>5</code>.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-op">BETWEEN 3 AND 6</span>
+            <div class="breakdown-text">
+              Filter: hanya tampilkan baris di mana hasil <code>MONTH()</code> bernilai antara <code>3</code> sampai <code>6</code>
+              (inklusif). Artinya bulan <strong>Maret, April, Mei, Juni</strong>.
+              <code>BETWEEN a AND b</code> setara dengan <code>&gt;= a AND &lt;= b</code>.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">Hasil</span>
+            <div class="breakdown-text">
+              Semua baris di tabel <code>peminjaman</code> yang tanggal pinjamannya jatuh di bulan Maret hingga Juni,
+              dari tahun berapa pun (karena <code>MONTH()</code> tidak peduli tahunnya).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box: MONTH vs MONTHNAME -->
+      <div class="info-box">
+        <div class="info-label">⚠ Ingat: MONTH() vs MONTHNAME()</div>
+        <code style="font-family:'JetBrains Mono',monospace;color:var(--purple)">MONTH()</code> selalu mengembalikan <strong>angka</strong> (1–12).
+        Tidak bisa difilter pakai string seperti <code style="font-family:'JetBrains Mono',monospace">'Maret'</code>.
+        Kalau mau pakai nama bulan, gunakan
+        <code style="font-family:'JetBrains Mono',monospace;color:var(--teal)">MONTHNAME()</code>
+        — tapi perlu diingat bahwa hasilnya dalam <strong>Bahasa Inggris</strong> (<code>'March'</code>, bukan <code>'Maret'</code>).
+      </div>
+
+      <!-- MONTHNAME comparison -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            monthname-vs-month.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q1b')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q1b"><span class="cm">-- ❌ SALAH: MONTH() tidak mengenal nama bulan</span>
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(<span class="col">tanggal_pinjam</span>) <span class="op">=</span> <span class="str">'Maret'</span>  <span class="cm">-- ini error / tidak akan match</span>
+
+<span class="cm">-- ✅ BENAR kalau mau pakai angka</span>
+<span class="kw">WHERE</span> <span class="fn">MONTH</span>(<span class="col">tanggal_pinjam</span>) <span class="op">=</span> <span class="str">3</span>
+
+<span class="cm">-- ✅ BENAR kalau mau pakai nama (ingat: English)</span>
+<span class="kw">WHERE</span> <span class="fn">MONTHNAME</span>(<span class="col">tanggal_pinjam</span>) <span class="op">=</span> <span class="str">'March'</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════════════════════════════
+         SECTION 2: ARITMATIKA SEWA
+    ══════════════════════════════════ -->
+    <section class="section" id="aritmatika">
+      <div class="section-label">Bagian 02</div>
+      <h2>Aritmatika: Hitung Harga Sewa</h2>
+      <p class="section-desc">
+        MySQL bisa dijadikan kalkulator langsung di dalam query.
+        Kombinasikan <code style="font-family:'JetBrains Mono',monospace;color:var(--purple)">DATEDIFF()</code>
+        dengan perkalian untuk menghitung total harga, sekaligus potongan diskon.
+      </p>
+
+      <!-- Struktur Tabel -->
+      <div class="info-box blue">
+        <div class="info-label">Struktur Tabel: sewa</div>
+        Tabel yang dipakai punya kolom: <code style="font-family:'JetBrains Mono',monospace">id</code>,
+        <code style="font-family:'JetBrains Mono',monospace">nama</code>,
+        <code style="font-family:'JetBrains Mono',monospace">harga_per_hari</code>,
+        <code style="font-family:'JetBrains Mono',monospace">tanggal_mulai</code>,
+        <code style="font-family:'JetBrains Mono',monospace">tanggal_selesai</code>.
+      </div>
+
+      <!-- Contoh data tabel -->
+      <div class="table-preview">
+        <table>
+          <thead>
+            <tr>
+              <th>id</th><th>nama</th><th>harga_per_hari</th><th>tanggal_mulai</th><th>tanggal_selesai</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-num">1</td><td class="td-str">Laptop Asus</td><td class="td-num">150000</td><td>2024-06-01</td><td>2024-06-05</td></tr>
+            <tr><td class="td-num">2</td><td class="td-str">Kamera Sony</td><td class="td-num">200000</td><td>2024-06-10</td><td>2024-06-13</td></tr>
+            <tr><td class="td-num">3</td><td class="td-str">Drone DJI</td><td class="td-num">500000</td><td>2024-07-01</td><td>2024-07-03</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Step 1: DATEDIFF -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            step-1-hitung-hari.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q2a')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q2a"><span class="kw">SELECT</span>
+    <span class="col">nama</span>,
+    <span class="col">harga_per_hari</span>,
+    <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>) <span class="op">AS</span> <span class="col">jumlah_hari</span>
+<span class="kw">FROM</span> <span class="tbl">sewa</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query ini
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">DATEDIFF()</span>
+            <div class="breakdown-text">
+              Fungsi ini menghitung <strong>selisih hari</strong> antara dua tanggal.
+              Format: <code>DATEDIFF(tanggal_akhir, tanggal_awal)</code>.
+              Urutan penting — kalau kebalik, hasilnya negatif.
+              <br><br>
+              Contoh: <code>DATEDIFF('2024-06-05', '2024-06-01')</code> → <code>4</code> hari.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-op">AS jumlah_hari</span>
+            <div class="breakdown-text">
+              Hasil <code>DATEDIFF()</code> ditampilkan sebagai kolom baru dengan nama alias <code>jumlah_hari</code>.
+              Alias hanya berlaku di tampilan hasil, bukan nama kolom asli di tabel.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Total Harga -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            step-2-total-harga.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q2b')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q2b"><span class="kw">SELECT</span>
+    <span class="col">nama</span>,
+    <span class="col">harga_per_hari</span>,
+    <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>) <span class="op">AS</span> <span class="col">lama_sewa</span>,
+    <span class="col">harga_per_hari</span> <span class="op">*</span> <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>) <span class="op">AS</span> <span class="col">total_harga</span>
+<span class="kw">FROM</span> <span class="tbl">sewa</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query ini
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-op">* (perkalian)</span>
+            <div class="breakdown-text">
+              <code>harga_per_hari * DATEDIFF(...)</code> — MySQL langsung kalikan nilai kolom dengan hasil fungsi.
+              Ini aritmatika biasa, tapi dilakukan di level database, bukan di aplikasi.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">Contoh hasil</span>
+            <div class="breakdown-text">
+              Laptop Asus: <code>150000 × 4 = 600000</code><br>
+              Kamera Sony: <code>200000 × 3 = 600000</code><br>
+              Drone DJI: <code>500000 × 2 = 1000000</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Diskon -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            step-3-dengan-diskon.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q2c')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q2c"><span class="kw">SELECT</span>
+    <span class="col">nama</span>,
+
+    <span class="cm">-- Total sebelum diskon</span>
+    <span class="col">harga_per_hari</span> <span class="op">*</span> <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>)
+        <span class="op">AS</span> <span class="col">total_awal</span>,
+
+    <span class="cm">-- Nilai diskon 10%</span>
+    (<span class="col">harga_per_hari</span> <span class="op">*</span> <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>)) <span class="op">*</span> <span class="str">10</span> <span class="op">/</span> <span class="str">100</span>
+        <span class="op">AS</span> <span class="col">diskon</span>,
+
+    <span class="cm">-- Total setelah diskon</span>
+    (<span class="col">harga_per_hari</span> <span class="op">*</span> <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>))
+    <span class="op">-</span> ((<span class="col">harga_per_hari</span> <span class="op">*</span> <span class="fn">DATEDIFF</span>(<span class="col">tanggal_selesai</span>, <span class="col">tanggal_mulai</span>)) <span class="op">*</span> <span class="str">10</span> <span class="op">/</span> <span class="str">100</span>)
+        <span class="op">AS</span> <span class="col">total_bayar</span>
+
+<span class="kw">FROM</span> <span class="tbl">sewa</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah logika diskon
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">total_awal</span>
+            <div class="breakdown-text">
+              Harga penuh sebelum diskon: <code>harga_per_hari × jumlah_hari</code>.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-op">diskon</span>
+            <div class="breakdown-text">
+              Nilai potongannya: <code>total_awal × 10 / 100</code>.
+              Kamu bisa juga tulis <code>× 0.1</code> — hasilnya sama persis.
+              Pakai yang paling mudah kamu baca.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">total_bayar</span>
+            <div class="breakdown-text">
+              <code>total_awal - diskon</code>.
+              Perhatikan tanda kurung — MySQL mengikuti urutan operasi matematika standar (perkalian sebelum pengurangan),
+              jadi kurung di sini penting untuk memastikan urutan perhitungan benar.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-note">Tips</span>
+            <div class="breakdown-text">
+              Query di atas mengulang ekspresi <code>DATEDIFF()</code> berkali-kali.
+              Di MySQL, kamu bisa bungkus ini dalam subquery atau CTE untuk menghindari repetisi:
+              <br><br>
+              <code>WITH base AS (SELECT *, harga_per_hari * DATEDIFF(tanggal_selesai, tanggal_mulai) AS total FROM sewa)</code>
+              <br>
+              lalu <code>SELECT total * 0.1 AS diskon, total * 0.9 AS total_bayar FROM base</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider">
+
+    <!-- ══════════════════════════════════
+         SECTION 3: GROUP BY
+    ══════════════════════════════════ -->
+    <section class="section" id="groupby">
+      <div class="section-label">Bagian 03</div>
+      <h2>GROUP BY, COUNT(), dan SUM()</h2>
+      <p class="section-desc">
+        <code style="font-family:'JetBrains Mono',monospace;color:var(--blue)">GROUP BY</code> mengelompokkan baris berdasarkan nilai kolom tertentu,
+        lalu fungsi agregat seperti <code style="font-family:'JetBrains Mono',monospace;color:var(--purple)">COUNT()</code>
+        dan <code style="font-family:'JetBrains Mono',monospace;color:var(--purple)">SUM()</code>
+        bekerja per kelompok tersebut.
+      </p>
+
+      <!-- Data tabel barang -->
+      <div class="table-preview">
+        <table>
+          <thead>
+            <tr><th>id_barang</th><th>nama_barang</th><th>kategori</th><th>stok</th><th>status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-num">1</td><td class="td-str">Laptop Asus</td><td>Elektronik</td><td class="td-num">5</td><td>TRUE</td></tr>
+            <tr><td class="td-num">2</td><td class="td-str">Mouse Logitech</td><td>Elektronik</td><td class="td-num">10</td><td>TRUE</td></tr>
+            <tr><td class="td-num">3</td><td class="td-str">Keyboard Mechanical</td><td>Elektronik</td><td class="td-num">8</td><td>TRUE</td></tr>
+            <tr><td class="td-num">4</td><td class="td-str">Monitor Samsung</td><td>Elektronik</td><td class="td-num">0</td><td>FALSE</td></tr>
+            <tr><td class="td-num">5</td><td class="td-str">Buku SQL Dasar</td><td>Buku</td><td class="td-num">7</td><td>TRUE</td></tr>
+            <tr><td class="td-num">6</td><td class="td-str">Buku Laravel</td><td>Buku</td><td class="td-num">3</td><td>TRUE</td></tr>
+            <tr><td class="td-num">7</td><td class="td-str">Buku Java</td><td>Buku</td><td class="td-num">0</td><td>FALSE</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- COUNT per kategori -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            count-per-kategori.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q3a')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q3a"><span class="kw">SELECT</span>
+    <span class="col">kategori</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">AS</span> <span class="col">jumlah_barang</span>
+<span class="kw">FROM</span> <span class="tbl">barang</span>
+<span class="kw">GROUP BY</span> <span class="col">kategori</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query ini
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-kw">GROUP BY</span>
+            <div class="breakdown-text">
+              MySQL dulu <strong>mengelompokkan</strong> semua baris berdasarkan nilai kolom <code>kategori</code>.
+              Hasilnya: grup "Elektronik" (4 baris) dan grup "Buku" (3 baris).
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">COUNT(*)</span>
+            <div class="breakdown-text">
+              Menghitung <strong>jumlah baris</strong> per grup. Tanda <code>*</code> berarti hitung semua baris
+              termasuk yang nilainya NULL. Kalau pakai <code>COUNT(nama_kolom)</code>, baris dengan NULL dilewati.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">Hasil</span>
+            <div class="breakdown-text">
+              <code>Elektronik → 4</code><br>
+              <code>Buku → 3</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUM per kategori -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            sum-stok-per-kategori.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q3b')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q3b"><span class="kw">SELECT</span>
+    <span class="col">kategori</span>,
+    <span class="fn">SUM</span>(<span class="col">stok</span>) <span class="op">AS</span> <span class="col">total_stok</span>
+<span class="kw">FROM</span> <span class="tbl">barang</span>
+<span class="kw">GROUP BY</span> <span class="col">kategori</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query ini
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">SUM(stok)</span>
+            <div class="breakdown-text">
+              Berbeda dengan <code>COUNT()</code> yang menghitung baris, <code>SUM()</code>
+              menjumlahkan <strong>nilai</strong> dari kolom yang disebutkan, per grup.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">Hasil</span>
+            <div class="breakdown-text">
+              Elektronik: <code>5 + 10 + 8 + 0 = 23</code><br>
+              Buku: <code>7 + 3 + 0 = 10</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bonus: COUNT + SUM sekaligus -->
+      <div class="query-card">
+        <div class="query-card-header">
+          <div class="query-card-title">
+            <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+            bonus-count-dan-sum.sql
+          </div>
+          <button class="copy-btn" onclick="copyCode(this, 'q3c')">Copy</button>
+        </div>
+        <div class="query-body">
+<pre id="q3c"><span class="cm">-- Kombinasi COUNT + SUM + COUNT kondisi sekaligus</span>
+<span class="kw">SELECT</span>
+    <span class="col">kategori</span>,
+    <span class="fn">COUNT</span>(<span class="op">*</span>)        <span class="op">AS</span> <span class="col">jumlah_item</span>,
+    <span class="fn">SUM</span>(<span class="col">stok</span>)        <span class="op">AS</span> <span class="col">total_stok</span>,
+    <span class="fn">COUNT</span>(<span class="kw">CASE WHEN</span> <span class="col">stok</span> <span class="op">=</span> <span class="str">0</span> <span class="kw">THEN</span> <span class="str">1</span> <span class="kw">END</span>) <span class="op">AS</span> <span class="col">item_kosong</span>
+<span class="kw">FROM</span> <span class="tbl">barang</span>
+<span class="kw">GROUP BY</span> <span class="col">kategori</span>;</pre>
+        </div>
+        <div class="breakdown-toggle" onclick="toggleBreakdown(this)">
+          <span class="toggle-icon">▶</span> Bedah query bonus
+        </div>
+        <div class="breakdown-body">
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-fn">CASE WHEN</span>
+            <div class="breakdown-text">
+              Ini cara menghitung <strong>subset kondisional</strong> dalam satu query.
+              <code>CASE WHEN stok = 0 THEN 1 END</code> mengembalikan <code>1</code> kalau stok kosong,
+              dan <code>NULL</code> kalau tidak. Karena <code>COUNT()</code> mengabaikan NULL,
+              dia hanya menghitung baris yang stoknya 0.
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-tag tag-result">Hasil</span>
+            <div class="breakdown-text">
+              Elektronik: 4 item, stok 23, 1 yang kosong (Monitor Samsung)<br>
+              Buku: 3 item, stok 10, 1 yang kosong (Buku Java)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tip penting GROUP BY -->
+      <div class="info-box green">
+        <div class="info-label">✓ Aturan GROUP BY</div>
+        Kolom yang ada di <code style="font-family:'JetBrains Mono',monospace">SELECT</code> tapi <strong>bukan</strong> fungsi agregat,
+        <strong>wajib</strong> ada di <code style="font-family:'JetBrains Mono',monospace">GROUP BY</code>.
+        Kalau nggak, MySQL (mode strict) akan error, atau memberikan nilai yang tidak deterministik.
+        <br><br>
+        Contoh yang benar: <code style="font-family:'JetBrains Mono',monospace">SELECT kategori, COUNT(*) ... GROUP BY kategori</code> — <code>kategori</code> ada di keduanya.
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    sql.notes — dibuat untuk belajar, bukan untuk disimpan di laci. ☕
+  </footer>
+
+  <script>
+    function toggleBreakdown(toggleEl) {
+      toggleEl.classList.toggle('open');
+      const body = toggleEl.nextElementSibling;
+      body.classList.toggle('open');
+    }
+
+    function copyCode(btn, id) {
+      const pre = document.getElementById(id);
+      const text = pre.innerText || pre.textContent;
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
